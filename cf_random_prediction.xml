@@ -1,0 +1,166 @@
+<tool id="cf_random_predict" name="CF-Random Predict" version="@TOOL_VERSION@" profile="21.0">
+
+    <description>
+        Predict alternative protein conformations using ColabFold with full and shallow MSA sampling
+    </description>
+
+    <macros>
+        <import>macros.xml</import>
+    </macros>
+
+    <expand macro="requirements_base">
+        <requirement type="package" version="1.5.5">colabfold</requirement>
+        <requirement type="package" version="0.13">seaborn</requirement>
+        <requirement type="package" version="0.2.0">tmtools</requirement>
+        <requirement type="package" version="1.3.0">adjustText</requirement>
+        <requirement type="package" version="0.22">thefuzz</requirement>
+        <requirement type="package" version="1.10">mdtraj</requirement>
+        <requirement type="package" version="2.9">MDAnalysis</requirement>
+    </expand>
+
+    <command detect_errors="exit_code"><![CDATA[
+        @CLONE_CF_RANDOM@
+
+        mkdir -p msa_folder pdb_outputs &&
+        cp '$msa_input' msa_folder/ &&
+
+        #if $mode.option != "blind":
+            cp '$mode.pdb1' pdb1.pdb &&
+            cp '$mode.pdb2' pdb2.pdb &&
+        #end if
+
+        export PYTHONPATH="cf_random_src/code:\$PYTHONPATH" &&
+        python3 '$__tool_directory__/cf_random_predict.py'
+            --fname msa_folder
+            --option '$mode.option'
+            --output_dir output/
+
+            #if $mode.option == "blind":
+                --pname '$mode.pname'
+            #else:
+                --pdb1 pdb1.pdb
+                --pdb2 pdb2.pdb
+                #if $mode.nESN:
+                    --nESN '$mode.nESN'
+                #end if
+            #end if
+
+            #if $nMSA > 0:
+                --nMSA $nMSA
+            #end if
+
+            #if $nENS > 0:
+                --nENS $nENS
+            #end if
+
+            #if $model_type != "auto":
+                --type '$model_type'
+            #end if
+
+        && find output/ -name '*.pdb' | while read f; do
+            dest="\$(echo \$f | tr '/' '_')";
+            cp "\$f" "pdb_outputs/\$dest";
+           done
+
+    ]]></command>
+
+    <inputs>
+        <param name="msa_input"
+               type="data"
+               format="a3m"
+               label="MSA file (.a3m)"
+               help="Generate using the ColabFold MSA search tool on Galaxy before running this workflow."/>
+
+        <expand macro="mode_conditional"/>
+
+        <param name="nMSA"
+               type="integer"
+               value="4"
+               min="0"
+               max="6"
+               label="Number of additional MSA depth samples (nMSA)"
+               help="0 = full MSA only. 4 = full + 4 shallow depths (matches Colab notebook default)."/>
+
+        <param name="nENS"
+               type="integer"
+               value="0"
+               min="0"
+               max="10"
+               label="Number of ensemble samples (nENS)"
+               help="Additional ensemble predictions. 0 = disabled."/>
+
+        <param name="model_type"
+               type="select"
+               label="ColabFold model type"
+               help="auto selects alphafold2_ptm for monomers, alphafold2_multimer_v3 for complexes.">
+            <option value="auto" selected="true">auto</option>
+            <option value="alphafold2_ptm">alphafold2_ptm — recommended for fold-switching monomers</option>
+            <option value="alphafold2_multimer_v1">alphafold2_multimer_v1</option>
+            <option value="alphafold2_multimer_v2">alphafold2_multimer_v2</option>
+            <option value="alphafold2_multimer_v3">alphafold2_multimer_v3</option>
+        </param>
+    </inputs>
+
+    <outputs>
+        <collection name="output_pdbs"
+                    type="list"
+                    label="CF-random predicted PDB files — ${mode.option}">
+            <discover_datasets pattern="(?P&lt;name&gt;.+\.pdb)"
+                               directory="pdb_outputs/"
+                               format="pdb"/>
+        </collection>
+
+        <data name="output_dir_manifest"
+              format="txt"
+              label="CF-random output directory manifest"
+              from_work_dir="prediction_output_dir.txt"/>
+    </outputs>
+
+    <tests>
+        <test expect_num_outputs="2">
+            <param name="msa_input"      value="test.a3m"/>
+            <param name="mode|option"    value="blind"/>
+            <param name="mode|pname"     value="test_protein"/>
+            <param name="nMSA"           value="1"/>
+            <param name="nENS"           value="0"/>
+            <param name="model_type"     value="alphafold2_ptm"/>
+            <output_collection name="output_pdbs" type="list" count="5"/>
+            <output name="output_dir_manifest">
+                <assert_contents>
+                    <has_text text="blind_prediction/test_protein"/>
+                </assert_contents>
+            </output>
+        </test>
+    </tests>
+
+    <help><![CDATA[
+**CF-random Predict**
+
+Runs the ColabFold prediction phase of CF-random. Produces PDB files at full
+MSA depth and optionally at multiple shallow MSA depths. Pass the output
+collection directly into the **CF-random Analyze** tool.
+
+**Prediction modes**
+
+- **Blind**: No reference structures. Use when no known crystal structures exist.
+- **Fold-switching (FS)**: Two reference PDBs required. Guides prediction toward fold-switching states.
+- **Alternative Conformation (AC)**: Like FS, broader conformational search.
+
+**nMSA**
+
+Controls how many additional shallow MSA depths are sampled:
+
+- nMSA=0: Full MSA only
+- nMSA=4: Full + 4 shallow depths (default, matches original Colab notebook)
+- nMSA=6: Maximum sampling
+
+**Citation**
+
+Lee et al. (2025) Large-scale predictions of alternative protein conformations
+by AlphaFold2-based sequence association. *Nature Communications* 16: 5622.
+https://doi.org/10.1038/s41467-025-60759-9
+    ]]></help>
+
+    <expand macro="citations"/>
+
+</tool>

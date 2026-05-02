@@ -1,0 +1,72 @@
+<macros>
+    <token name="@TOOL_VERSION@">1.0.0</token>
+    <token name="@CF_RANDOM_COMMIT@"><![CDATA[main]]></token>
+
+    <token name="@CLONE_CF_RANDOM@"><![CDATA[
+        git clone https://github.com/ncbi/CF-random_software.git cf_random_src &&
+        cd cf_random_src && git checkout @CF_RANDOM_COMMIT@ && cd .. &&
+    ]]></token>
+
+    <xml name="requirements_base">
+        <requirements>
+            <requirement type="package" version="1.79">biopython</requirement>
+            <requirement type="package" version="1.5.3">pandas</requirement>
+            <requirement type="package" version="1.26.4">numpy</requirement>
+            <requirement type="package" version="3.10">matplotlib</requirement>
+            <requirement type="package" version="2.8">git</requirement>
+            <yield/>
+        </requirements>
+    </xml>
+
+    <xml name="mode_conditional">
+        <conditional name="mode">
+            <param name="option"
+                   type="select"
+                   label="Prediction mode">
+                <option value="blind" selected="true">Blind — no reference structures</option>
+                <option value="FS">Fold-switching (FS) — two known conformations required</option>
+                <option value="AC">Alternative Conformation (AC) — two known conformations required</option>
+            </param>
+            <when value="blind">
+                <param name="pname"
+                       type="text"
+                       value="my_protein"
+                       label="Protein name"
+                       help="Used to name output directories and files. Must match across both CF-random tools.">
+                    <validator type="regex"
+                               message="Only letters, numbers, and underscores">^[a-zA-Z0-9_]+$</validator>
+                </param>
+            </when>
+            <when value="FS">
+                <param name="pdb1" type="data" format="pdb" label="Reference PDB 1 (dominant)"/>
+                <param name="pdb2" type="data" format="pdb" label="Reference PDB 2 (alternative)"/>
+                <param name="nESN"
+                       type="text"
+                       optional="true"
+                       label="Fold-switching region residue ranges (nESN)"
+                       help="Format: pdb1_start-pdb1_end,pdb2_start-pdb2_end,pred1_start-pred1_end,pred2_start-pred2_end"/>
+            </when>
+            <when value="AC">
+                <param name="pdb1" type="data" format="pdb" label="Reference PDB 1 (dominant)"/>
+                <param name="pdb2" type="data" format="pdb" label="Reference PDB 2 (alternative)"/>
+                <param name="nESN"
+                       type="text"
+                       optional="true"
+                       label="Fold-switching region residue ranges (nESN)"
+                       help="Format: pdb1_start-pdb1_end,pdb2_start-pdb2_end,pred1_start-pred1_end,pred2_start-pred2_end"/>
+            </when>
+        </conditional>
+    </xml>
+
+    <xml name="citations">
+        <citations>
+            <citation type="doi">10.1038/s41467-025-60759-9</citation>
+        </citations>
+    </xml>
+
+    <xml name="test_blind_base">
+        <param name="option" value="blind"/>
+        <param name="pname"  value="test_protein"/>
+    </xml>
+
+</macros>

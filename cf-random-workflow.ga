@@ -1,0 +1,165 @@
+{
+    "a_galaxy_workflow": "true",
+    "annotation": "",
+    "comments": [],
+    "format-version": "0.1",
+    "name": "CF-Random",
+    "report": {
+        "markdown": "\n# Workflow Execution Report\n\n## Workflow Inputs\n```galaxy\ninvocation_inputs()\n```\n\n## Workflow Outputs\n```galaxy\ninvocation_outputs()\n```\n\n## Workflow\n```galaxy\nworkflow_display()\n```\n"
+    },
+    "steps": {
+        "0": {
+            "annotation": "",
+            "content_id": null,
+            "errors": null,
+            "id": 0,
+            "input_connections": {},
+            "inputs": [],
+            "label": null,
+            "name": "Input dataset",
+            "outputs": [],
+            "position": {
+                "left": 3.66345735170961,
+                "top": 121.41463598541021
+            },
+            "tool_id": null,
+            "tool_state": "{\"optional\": false, \"tag\": null}",
+            "tool_version": null,
+            "type": "data_input",
+            "uuid": "f2bb789c-da59-4364-b62a-bb57406e10c4",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "1": {
+            "annotation": "",
+            "content_id": null,
+            "errors": null,
+            "id": 1,
+            "input_connections": {},
+            "inputs": [],
+            "label": null,
+            "name": "Input parameter",
+            "outputs": [],
+            "position": {
+                "left": 0.0,
+                "top": 212.70243915735753
+            },
+            "tool_id": null,
+            "tool_state": "{\"multiple\": false, \"validators\": [], \"parameter_type\": \"text\", \"optional\": false}",
+            "tool_version": null,
+            "type": "parameter_input",
+            "uuid": "221d9c25-7965-424c-ab0e-19a2b51cb8af",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "2": {
+            "annotation": "",
+            "content_id": "cf_random_predict",
+            "errors": null,
+            "id": 2,
+            "input_connections": {
+                "mode|pname": {
+                    "id": 1,
+                    "output_name": "output"
+                },
+                "msa_input": {
+                    "id": 0,
+                    "output_name": "output"
+                }
+            },
+            "inputs": [
+                {
+                    "description": "runtime parameter for tool CF-Random Predict",
+                    "name": "mode"
+                },
+                {
+                    "description": "runtime parameter for tool CF-Random Predict",
+                    "name": "msa_input"
+                }
+            ],
+            "label": null,
+            "name": "CF-Random Predict",
+            "outputs": [
+                {
+                    "name": "output_pdbs",
+                    "type": "input"
+                },
+                {
+                    "name": "output_dir_manifest",
+                    "type": "txt"
+                }
+            ],
+            "position": {
+                "left": 263.69677859951,
+                "top": 0.0
+            },
+            "post_job_actions": {},
+            "tool_id": "cf_random_predict",
+            "tool_state": "{\"mode\": {\"option\": \"blind\", \"__current_case__\": 0, \"pname\": {\"__class__\": \"ConnectedValue\"}}, \"model_type\": \"auto\", \"msa_input\": {\"__class__\": \"RuntimeValue\"}, \"nENS\": \"0\", \"nMSA\": \"4\", \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "1.0.0",
+            "type": "tool",
+            "uuid": "58882a18-4e5b-4b3b-a9ce-9f38d6743b8f",
+            "when": null,
+            "workflow_outputs": []
+        },
+        "3": {
+            "annotation": "",
+            "content_id": "cf_random_analyze",
+            "errors": null,
+            "id": 3,
+            "input_connections": {
+                "input_pdbs": {
+                    "id": 2,
+                    "output_name": "output_pdbs"
+                },
+                "pname": {
+                    "id": 1,
+                    "output_name": "output"
+                }
+            },
+            "inputs": [
+                {
+                    "description": "runtime parameter for tool CF-Random Search",
+                    "name": "input_pdbs"
+                }
+            ],
+            "label": null,
+            "name": "CF-Random Search",
+            "outputs": [
+                {
+                    "name": "output_cluster_plot",
+                    "type": "png"
+                },
+                {
+                    "name": "output_structures_of_interest",
+                    "type": "csv"
+                },
+                {
+                    "name": "output_all_structures",
+                    "type": "csv"
+                },
+                {
+                    "name": "output_pse",
+                    "type": "binary"
+                }
+            ],
+            "position": {
+                "left": 555.5933240421341,
+                "top": 96.5262682760436
+            },
+            "post_job_actions": {},
+            "tool_id": "cf_random_analyze",
+            "tool_state": "{\"input_pdbs\": {\"__class__\": \"RuntimeValue\"}, \"option\": \"blind\", \"pname\": {\"__class__\": \"ConnectedValue\"}, \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_uuid": null,
+            "tool_version": "1.0.0",
+            "type": "tool",
+            "uuid": "a6c1dcf5-8a23-4f79-aa83-55b4ec591055",
+            "when": null,
+            "workflow_outputs": []
+        }
+    },
+    "tags": [],
+    "uuid": "cc25e110-f9f4-4dcc-84ac-a727d7d553cc",
+    "version": 0
+}
