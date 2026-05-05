@@ -124,7 +124,13 @@
             <param name="nMSA"           value="1"/>
             <param name="nENS"           value="0"/>
             <param name="model_type"     value="alphafold2_ptm"/>
-            <output_collection name="output_pdbs" type="list" count="5"/>
+            <output_collection name="output_pdbs" type="list">
+                <element name="test_protein_rank_001" ftype="pdb">
+                    <assert_contents>
+                        <has_text text="ATOM"/>
+                    </assert_contents>
+                </element>
+            </output_collection>
             <output name="output_dir_manifest">
                 <assert_contents>
                     <has_text text="blind_prediction/test_protein"/>

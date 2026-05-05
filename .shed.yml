@@ -1,0 +1,40 @@
+name: cf_random
+owner: iuc 
+categories:
+  - Proteomics
+  - Structural Biology
+description: "Predict alternative protein conformations using CF-random"
+homepage_url: https://github.com/ncbi/CF-random_software
+long_description: |
+  CF-random predicts alternative protein conformations and fold-switching
+  proteins by combining ColabFold structure prediction with full and shallow
+  random MSA sampling. Predicted structures are clustered using Foldseek
+  structural self-search and PCA/HDBSCAN, and results are visualized as a
+  2D scatter plot and exported as a PyMol session.
+
+  Three prediction modes are supported:
+    - Blind: no reference structures required
+    - AC (alternative conformation): requires two reference PDB structures
+    - FS (fold-switching): requires two reference PDB structures
+
+  Lee, M., Schafer, J.W., Prabakaran, J. et al. Large-scale predictions of
+  alternative protein conformations by AlphaFold2-based sequence association.
+  Nat Commun 16, 5622 (2025). https://doi.org/10.1038/s41467-025-60759-9
+
+remote_repository_url: https://github.com/prameshsharma25/cf-random-galaxy
+type: unrestricted
+auto_tool_repositories: https://github.com/galaxyproject/tools-iuc/tree/main/tools/cf_random
+  name_template: "{{ tool_id }}"
+  description_template: "Wrapper for the cf_random tool suite: {{ tool_name }}"
+suite:
+  name: "suite_cf_random"
+  description: "Predict alternative protein conformations using CF-random"
+  long_description: |
+    CF-random predicts alternative protein conformations and fold-switching
+    proteins by combining ColabFold structure prediction with full and shallow
+    random MSA sampling. Predicted structures are clustered using Foldseek
+    structural self-search and PCA/HDBSCAN.
+
+    Lee, M., Schafer, J.W., Prabakaran, J. et al. Large-scale predictions of
+    alternative protein conformations by AlphaFold2-based sequence association.
+    Nat Commun 16, 5622 (2025). https://doi.org/10.1038/s41467-025-60759-9

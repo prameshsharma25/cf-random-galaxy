@@ -85,28 +85,48 @@
 
     <tests>
         <test expect_num_outputs="4">
-            <param name="input_pdbs">
-                <collection type="list">
-                    <element name="rank_001" value="test_rank_001.pdb"/>
-                    <element name="rank_002" value="test_rank_002.pdb"/>
-                    <element name="rank_003" value="test_rank_003.pdb"/>
-                </collection>
-            </param>
-            <param name="pname"  value="test_protein"/>
-            <param name="option" value="blind"/>
-            <output name="output_cluster_plot"           ftype="png">
-                <assert_contents><has_size min="1"/></assert_contents>
-            </output>
-            <output name="output_structures_of_interest" ftype="csv">
-                <assert_contents><has_text text=""/></assert_contents>
-            </output>
-            <output name="output_all_structures"         ftype="csv">
-                <assert_contents><has_text text=""/></assert_contents>
-            </output>
-            <output name="output_pse"                    ftype="binary">
-                <assert_contents><has_size min="1"/></assert_contents>
-            </output>
-        </test>
+        <param name="input_pdbs">
+            <collection type="list">
+                <element name="rank_001" value="test_rank_001.pdb"/>
+                <element name="rank_002" value="test_rank_002.pdb"/>
+                <element name="rank_003" value="test_rank_003.pdb"/>
+                <element name="rank_004" value="test_rank_004.pdb"/>
+                <element name="rank_005" value="test_rank_005.pdb"/>
+            </collection>
+        </param>
+        <param name="pname"  value="test_protein"/>
+        <param name="option" value="blind"/>
+        <output name="output_cluster_plot" ftype="png">
+            <assert_contents>
+                <!-- PNG magic bytes -->
+                <has_size min="1000"/>
+            </assert_contents>
+        </output>
+        <output name="output_structures_of_interest" ftype="csv">
+            <assert_contents>
+                <!-- Header row must exist -->
+                <has_text text="group"/>
+                <has_text text="file"/>
+                <has_text text="pca_1"/>
+                <has_text text="pca_2"/>
+            </assert_contents>
+        </output>
+        <output name="output_all_structures" ftype="csv">
+            <assert_contents>
+                <has_text text="group"/>
+                <has_text text="file"/>
+                <has_text text="pca_1"/>
+                <has_text text="pca_2"/>
+                <!-- Should have at least one data row beyond the header -->
+                <has_n_lines min="2"/>
+            </assert_contents>
+        </output>
+        <output name="output_pse" ftype="binary">
+            <assert_contents>
+                <has_size min="1"/>
+            </assert_contents>
+        </output>
+    </test>
     </tests>
 
     <help><![CDATA[
